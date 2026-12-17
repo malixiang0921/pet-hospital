@@ -97,13 +97,14 @@ function verifyToken(token) {
 }
 
 /** 必须登录：缺失/伪造/过期 token 一律 401，前端据此清本地登录态并弹登录框 */
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   const payload = token && verifyToken(token);
   if (!payload) return fail(res, '登录状态已失效，请重新登录', 401);
 
-  const user = db.read().users.find((u) => u.id === payload.uid);
+  const state = await db.load();
+  const user = state.users.find((u) => u.id === payload.uid);
   if (!user) return fail(res, '账号不存在，请重新登录', 401);
 
   req.user = user;
@@ -212,10 +213,10 @@ function validatePet(body) {
 
 const publicPet = (pet) => ({ ...pet });
 
-app.get('/api/pets', requireAuth, (req, res) => {
-  const pets = db
-    .read()
-    .pets.filter((p) => p.userId === req.user.id)
+app.get('/api/pets', requireAuth, async (req, res) => {
+  const state = await db.load();
+  const pets = state.pets
+    .filter((p) => p.userId === req.user.id)
     .sort((a, b) => (a.createdAt > b.createdAt ? -1 : 1));
   ok(res, { pets: pets.map(publicPet) });
 });
@@ -239,7 +240,8 @@ app.post('/api/pets', requireAuth, async (req, res) => {
 });
 
 app.put('/api/pets/:id', requireAuth, async (req, res) => {
-  const existing = db.read().pets.find((p) => p.id === req.params.id);
+  const stateBefore = await db.load();
+  const existing = stateBefore.pets.find((p) => p.id === req.params.id);
   if (!existing) return fail(res, '宠物档案不存在', 404);
   if (existing.userId !== req.user.id) return fail(res, '无权操作该宠物档案', 403);
 
@@ -256,7 +258,8 @@ app.put('/api/pets/:id', requireAuth, async (req, res) => {
 
 /** 删除档案：历史预约单保留（靠快照展示），仅解除关联 */
 app.delete('/api/pets/:id', requireAuth, async (req, res) => {
-  const existing = db.read().pets.find((p) => p.id === req.params.id);
+  const stateBefore = await db.load();
+  const existing = stateBefore.pets.find((p) => p.id === req.params.id);
   if (!existing) return fail(res, '宠物档案不存在', 404);
   if (existing.userId !== req.user.id) return fail(res, '无权操作该宠物档案', 403);
 
@@ -271,9 +274,9 @@ app.delete('/api/pets/:id', requireAuth, async (req, res) => {
 
 /* ------------------------------- 预约挂号 ------------------------------- */
 
-app.get('/api/departments', (req, res) => {
+app.get('/api/departments', async (req, res) => {
   const date = String(req.query.date || todayStr());
-  const { appointments } = db.read();
+  const { appointments } = await db.load();
   const departments = DEPARTMENTS.map((d) => ({
     ...d,
     fee: FEE[d.id] || 30,
@@ -290,10 +293,10 @@ app.get('/api/departments', (req, res) => {
   ok(res, { date, departments });
 });
 
-app.get('/api/appointments', requireAuth, (req, res) => {
-  const mine = db
-    .read()
-    .appointments.filter((a) => a.userId === req.user.id)
+app.get('/api/appointments', requireAuth, async (req, res) => {
+  const state = await db.load();
+  const mine = state.appointments
+    .filter((a) => a.userId === req.user.id)
     .sort((a, b) => (a.date + a.time < b.date + b.time ? 1 : -1));
   ok(res, { appointments: mine });
 });
@@ -310,7 +313,8 @@ app.post('/api/appointments', requireAuth, async (req, res) => {
   if (!doctor) return fail(res, '请选择出诊医生');
   if (!doctor.slots.includes(time)) return fail(res, '该时段医生不出诊，请重新选择');
 
-  const pet = db.read().pets.find((p) => p.id === petId);
+  const petState = await db.load();
+  const pet = petState.pets.find((p) => p.id === petId);
   if (!pet) return fail(res, '请选择就诊宠物档案');
   if (pet.userId !== req.user.id) return fail(res, '无权使用他人的宠物档案', 403);
 
@@ -362,7 +366,8 @@ app.post('/api/appointments', requireAuth, async (req, res) => {
 });
 
 app.patch('/api/appointments/:id/cancel', requireAuth, async (req, res) => {
-  const existing = db.read().appointments.find((a) => a.id === req.params.id);
+  const stateBefore = await db.load();
+  const existing = stateBefore.appointments.find((a) => a.id === req.params.id);
   if (!existing) return fail(res, '预约不存在', 404);
   if (existing.userId !== req.user.id) return fail(res, '无权操作该预约', 403);
   if (existing.status === 'cancelled') return fail(res, '该预约已取消');
@@ -380,7 +385,14 @@ app.patch('/api/appointments/:id/cancel', requireAuth, async (req, res) => {
 
 app.use('/api', (req, res) => fail(res, '接口不存在', 404));
 
-app.listen(PORT, () => {
-  console.log(`🐾 宠物就诊预约系统已启动：http://localhost:${PORT}`);
-  console.log(`   鉴权方式：Bearer token（HMAC-SHA256 签名，7 天有效）`);
-});
+module.exports = app;
+
+// 本地 / 容器（Docker、Render 等）直接监听；Vercel 由 api/index.js 作为 Serverless 函数调用
+if (require.main === module) {
+  app.listen(PORT, () => {
+    const store = db.info();
+    console.log(`🐾 宠物就诊预约系统已启动：http://localhost:${PORT}`);
+    console.log(`   鉴权方式：Bearer token（HMAC-SHA256 签名，7 天有效）`);
+    console.log(`   数据存储：${store.driver}${store.dataFile ? ' → ' + store.dataFile : ' → ' + store.key}`);
+  });
+}

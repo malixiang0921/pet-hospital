@@ -58,8 +58,10 @@ npm start          # http://localhost:3000
 
 ```text
 pet-hospital/
-├── server.js              # 鉴权（token/401/403）、档案、预约、号源校验
-├── db.js                  # JSON 数据库：串行写队列 + 原子替换 + 档案号自增
+├── server.js              # 鉴权（token/401/403）、档案、预约、号源校验（导出 app）
+├── api/index.js           # Vercel Serverless 入口（复用 server.js 导出的 app）
+├── vercel.json            # Vercel 构建与路由配置
+├── db.js                  # 数据层：本地 JSON 文件 / 云 KV 双模式 + 档案号自增
 ├── package.json
 ├── data/db.json           # 运行时自动生成
 └── public/
@@ -91,7 +93,10 @@ pet-hospital/
 ## 部署说明
 
 - 这是 **Node.js 服务端项目**，GitHub Pages 只能托管静态文件，跑不了 `server.js`，不要用 Pages 部署。
-- 仓库已带 `render.yaml` 与 `Dockerfile`：在 Render 选 **New → Blueprint** 指向本仓库即可一键上线，`AUTH_SECRET` 会自动生成随机值；Railway / Fly.io / 自己的服务器（`pm2 start server.js` + Nginx 反代）同理，只需保证 `PORT` 环境变量被正确读取。
+- **Vercel**：已内置 `api/index.js`（把 Express 交给 Node 运行时）+ `vercel.json`（全部路径转发给函数），导入本仓库即可直接部署，无需改构建命令。
+  - Vercel 文件系统只读，数据层自动降级：本地写 `data/db.json`，云端写 `/tmp`（实例级、冷启动会重置）。
+  - 需要真持久化时，接一个 Upstash Redis（Vercel Marketplace 里的 Free 档即可），配置 `KV_REST_API_URL` / `KV_REST_API_TOKEN` 两个环境变量，`db.js` 会自动改为 KV 模式，代码不用改。
+- **Render**：仓库已带 `render.yaml` 与 `Dockerfile`，选 **New → Blueprint** 指向本仓库即可，`AUTH_SECRET` 自动生成随机值；Railway / Fly.io / 自有服务器（`pm2 start server.js` + Nginx 反代）同理，保证 `PORT` 被正确读取即可。
 
 ## 上线前建议
 
