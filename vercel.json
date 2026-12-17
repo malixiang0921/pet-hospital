@@ -1,10 +1,5 @@
 {
   "version": 2,
   "framework": null,
-  "outputDirectory": "public",
-  "functions": {
-    "api/[...slug].js": {
-      "includeFiles": "public/**"
-    }
-  }
+  "outputDirectory": "public"
 }
