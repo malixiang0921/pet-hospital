@@ -1,5 +1,4 @@
 /**
- * Vercel Serverless 入口：把 Express app 交给 Vercel 的 Node 运行时
- * 本地开发仍走 `npm start`（server.js 自己 listen）
+ * Vercel Serverless 入口：只导出 Express 应用，不监听端口
  */
-module.exports = require('../server');
+module.exports = require('../app');
