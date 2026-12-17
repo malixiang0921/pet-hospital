@@ -7,7 +7,8 @@ Node.js + Express 全栈项目，前端原生 HTML/CSS/JS（无构建步骤）�
 ## 快速开始
 
 ```bash
-cd pet-clinic
+git clone https://github.com/malixiang0921/pet-hospital.git
+cd pet-hospital
 npm install
 npm start          # http://localhost:3000
 ```
@@ -56,7 +57,7 @@ npm start          # http://localhost:3000
 ## 目录结构
 
 ```text
-pet-clinic/
+pet-hospital/
 ├── server.js              # 鉴权（token/401/403）、档案、预约、号源校验
 ├── db.js                  # JSON 数据库：串行写队列 + 原子替换 + 档案号自增
 ├── package.json
@@ -86,6 +87,11 @@ pet-clinic/
 | PATCH | `/api/appointments/:id/cancel` | Bearer | 取消（他人预约 403） |
 
 统一响应：`{ success: true, data }` / `{ success: false, message, status }`。
+
+## 部署说明
+
+- 这是 **Node.js 服务端项目**，GitHub Pages 只能托管静态文件，跑不了 `server.js`，不要用 Pages 部署。
+- 仓库已带 `render.yaml` 与 `Dockerfile`：在 Render 选 **New → Blueprint** 指向本仓库即可一键上线，`AUTH_SECRET` 会自动生成随机值；Railway / Fly.io / 自己的服务器（`pm2 start server.js` + Nginx 反代）同理，只需保证 `PORT` 环境变量被正确读取。
 
 ## 上线前建议
 

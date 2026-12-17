@@ -1,0 +1,6 @@
+node_modules
+data/db.json
+data/db.tmp.json
+.git
+*.log
+.DS_Store
