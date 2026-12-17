@@ -1,0 +1,17 @@
+{
+  "name": "pet-clinic-booking",
+  "version": "1.0.0",
+  "description": "宠物就诊预约挂号系统：手机号快捷登录 + 宠物档案 + 在线预约挂号",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

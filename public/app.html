@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的宠物 · 安宠动物医院预约系统</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <svg style="display: none" aria-hidden="true">
+    <symbol id="i-paw" viewBox="0 0 24 24">
+      <circle cx="6.6" cy="8.1" r="2.1" />
+      <circle cx="11.5" cy="6.1" r="2.2" />
+      <circle cx="16.6" cy="8.1" r="2.1" />
+      <path d="M12 11.4c3.1 0 5.6 2.3 5.6 4.9 0 2.1-1.8 3.3-3.6 3.1-.9-.1-1.6-.4-2-.4s-1.1.3-2 .4c-1.8.2-3.6-1-3.6-3.1 0-2.6 2.5-4.9 5.6-4.9z" />
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <path d="M7 2.6c.5 0 .9.4.9.9v1h8.2v-1a.9.9 0 1 1 1.8 0v1h.6A2.5 2.5 0 0 1 21 7v12.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 19.5V7a2.5 2.5 0 0 1 2.5-2.5h.6v-1c0-.5.4-.9.9-.9zM19.2 9H4.8v10.5c0 .4.3.7.7.7h13c.4 0 .7-.3.7-.7V9z" />
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo">
+        <i><svg class="icon"><use href="#i-paw" /></svg></i>
+        <div>
+          安宠动物医院
+          <small>宠物就诊预约挂号系统</small>
+        </div>
+      </div>
+      <div class="user-box">
+        <div class="avatar" id="avatar"><svg class="icon"><use href="#i-paw" /></svg></div>
+        <div>
+          <div id="userName">—</div>
+          <div id="userPhone" class="user-phone">—</div>
+        </div>
+        <button id="logoutBtn" class="btn btn-line" style="padding: 8px 14px; font-size: 13px;">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <nav class="tabs">
+      <button class="tab active" data-tab="pets">宠物档案</button>
+      <button class="tab" data-tab="booking">预约挂号</button>
+      <button class="tab" data-tab="orders">我的预约</button>
+    </nav>
+
+    <!-- ============ 宠物档案 ============ -->
+    <section class="panel active" id="panel-pets">
+      <div class="section-head">
+        <div>
+          <h2>我的宠物档案</h2>
+          <p>品种、年龄必填，性别选填（留空记为「未知」）；档案号由系统自动生成</p>
+        </div>
+        <button class="btn btn-primary" style="width: auto;" id="addPetTop">＋ 新建宠物档案</button>
+      </div>
+      <div class="pet-grid" id="petGrid"></div>
+    </section>
+
+    <!-- ============ 预约挂号 ============ -->
+    <section class="panel" id="panel-booking">
+      <div class="section-head">
+        <div>
+          <h2>预约挂号</h2>
+          <p>科室 → 医生 → 时间 → 宠物档案，提交后号源实时锁定</p>
+        </div>
+      </div>
+
+      <div class="booking-layout">
+        <div class="card">
+          <div class="step">
+            <h3 class="step-title"><i>1</i> 选择科室</h3>
+            <div class="dept-grid" id="deptGrid"></div>
+          </div>
+
+          <div class="step">
+            <h3 class="step-title"><i>2</i> 选择医生</h3>
+            <div class="doctor-grid" id="doctorGrid">
+              <div class="chip">请先选择科室</div>
+            </div>
+          </div>
+
+          <div class="step">
+            <h3 class="step-title"><i>3</i> 选择就诊时间</h3>
+            <div class="date-row" id="dateRow"></div>
+            <div style="height: 14px"></div>
+            <div class="slot-grid" id="slotGrid">
+              <div class="chip">请先选择医生</div>
+            </div>
+          </div>
+
+          <div class="step">
+            <h3 class="step-title"><i>4</i> 选择宠物档案</h3>
+            <div class="pet-pick" id="petPick"></div>
+            <div class="pick-foot">
+              <span>找不到宠物？直接新建，提交预约时会自动保存进档案。</span>
+              <button class="btn btn-ghost" id="addPetInline" type="button">＋ 新建宠物档案</button>
+            </div>
+          </div>
+
+          <div class="step">
+            <h3 class="step-title"><i>5</i> 症状描述 <span class="step-hint">（选填）</span></h3>
+            <textarea id="symptom" class="textarea" rows="3" maxlength="100"
+                      placeholder="例如：连续两天呕吐、精神差、不吃东西"></textarea>
+          </div>
+        </div>
+
+        <aside class="card summary">
+          <h3>预约信息</h3>
+          <p class="muted">确认无误后提交，号源实时锁定</p>
+
+          <div class="sum-row"><span>宠物档案</span><span id="sumPet">未选择</span></div>
+          <div class="sum-row"><span>科室</span><span id="sumDept">未选择</span></div>
+          <div class="sum-row"><span>医生</span><span id="sumDoctor">未选择</span></div>
+          <div class="sum-row"><span>时间</span><span id="sumTime">未选择</span></div>
+
+          <div class="total">
+            <div>
+              <b>¥<span id="sumFee">0</span></b>
+              <small>挂号费（到院支付）</small>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="submitBooking">提交预约</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ 我的预约 ============ -->
+    <section class="panel" id="panel-orders">
+      <div class="section-head">
+        <div>
+          <h2>我的预约</h2>
+          <p>单据保存的是就诊当时的信息快照，之后修改宠物档案不影响历史单</p>
+        </div>
+        <button class="btn btn-line" id="refreshOrders" style="padding: 9px 16px; font-size: 13px;">刷新</button>
+      </div>
+      <div id="orderList"></div>
+    </section>
+  </main>
+
+  <!-- ============ 宠物档案弹窗 ============ -->
+  <div class="modal-mask" id="petModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="petModalTitle">新建宠物档案</h3>
+          <p class="modal-sub" id="petNoHint">档案号保存后自动生成</p>
+        </div>
+        <button class="close-x" id="closePetModal" type="button">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="petName">昵称 <span class="hint">必填</span></label>
+          <input id="petName" class="input" maxlength="12" placeholder="如：奶糖" />
+        </div>
+
+        <div class="field">
+          <label for="petSpecies">类型 <span class="hint">必填</span></label>
+          <select id="petSpecies" class="select">
+            <option value="">请选择</option>
+            <option>犬</option>
+            <option>猫</option>
+            <option>兔</option>
+            <option>仓鼠</option>
+            <option>鸟</option>
+            <option>爬宠</option>
+            <option>其他</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="petBreed">品种 <span class="hint">必填</span></label>
+          <input id="petBreed" class="input" maxlength="20" placeholder="如：英短蓝白" />
+        </div>
+
+        <div class="field">
+          <label>年龄 <span class="hint">必填，岁以下可只填月</span></label>
+          <div class="age-row">
+            <input id="petAgeY" class="input" type="number" min="0" max="40" step="1" placeholder="0" />
+            <span class="unit">岁</span>
+            <input id="petAgeM" class="input" type="number" min="0" max="11" step="1" placeholder="0" />
+            <span class="unit">个月</span>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label>性别 <span class="hint">选填，留空记为「未知」</span></label>
+          <div class="seg" id="genderSeg">
+            <button type="button" data-value="公">公</button>
+            <button type="button" data-value="母">母</button>
+            <button type="button" data-value="">不填</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="petWeight">体重（kg） <span class="hint">选填</span></label>
+          <input id="petWeight" class="input" type="number" min="0" max="120" step="0.1" placeholder="如：4.2" />
+        </div>
+
+        <div class="field">
+          <label for="petNeuter">是否绝育 <span class="hint">选填</span></label>
+          <select id="petNeuter" class="select">
+            <option value="">未填写</option>
+            <option>是</option>
+            <option>否</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="petNote">备注 <span class="hint">选填</span></label>
+          <input id="petNote" class="input" maxlength="100" placeholder="过敏史、慢性病等" />
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-line" id="cancelPet" type="button">取消</button>
+        <button class="btn btn-primary" id="savePet" type="button">保存到宠物档案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 登录弹窗（token 失效/未登录时出现） ============ -->
+  <div class="modal-mask" id="loginModal">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div>
+          <h3>登录</h3>
+          <p class="modal-sub" id="loginSub">登录状态已失效，请重新登录</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="loginPhone">手机号</label>
+        <input id="loginPhone" class="input" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" />
+      </div>
+
+      <div class="field">
+        <label for="loginName">姓名 <span class="hint">选填</span></label>
+        <input id="loginName" class="input" maxlength="20" placeholder="首次登录可填，方便称呼" />
+      </div>
+
+      <button class="btn btn-primary" id="modalLoginBtn" type="button">登录</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 · 安宠动物医院预约系统</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <svg style="display: none" aria-hidden="true">
+    <symbol id="i-paw" viewBox="0 0 24 24">
+      <circle cx="6.6" cy="8.1" r="2.1" />
+      <circle cx="11.5" cy="6.1" r="2.2" />
+      <circle cx="16.6" cy="8.1" r="2.1" />
+      <path d="M12 11.4c3.1 0 5.6 2.3 5.6 4.9 0 2.1-1.8 3.3-3.6 3.1-.9-.1-1.6-.4-2-.4s-1.1.3-2 .4c-1.8.2-3.6-1-3.6-3.1 0-2.6 2.5-4.9 5.6-4.9z" />
+    </symbol>
+  </svg>
+
+  <div class="login-wrap">
+    <aside class="login-brand">
+      <!-- 装饰：爪印底纹 -->
+      <svg class="paw-pattern" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <pattern id="pawPrint" width="96" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+            <g fill="#fff" transform="translate(8 10) scale(0.72)">
+              <circle cx="6.6" cy="8.1" r="2.6" />
+              <circle cx="11.5" cy="5.6" r="2.7" />
+              <circle cx="16.6" cy="8.1" r="2.6" />
+              <path d="M11.6 11.2c3.6 0 6.5 2.7 6.5 5.7 0 2.4-2.1 3.9-4.2 3.6-1-.1-1.9-.5-2.3-.5s-1.3.4-2.3.5c-2.1.3-4.2-1.2-4.2-3.6 0-3 2.9-5.7 6.5-5.7z" />
+            </g>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#pawPrint)" />
+      </svg>
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+
+      <div class="brand-logo"><span class="paw"><svg class="icon"><use href="#i-paw" /></svg></span> 安宠动物医院</div>
+
+      <div class="brand-main">
+        <h1>宠物的健康，<br />从一次预约开始</h1>
+        <p>手机号直接登录，为毛孩子建立专属档案（品种、年龄、性别），选择科室与医生，最快 30 秒完成挂号。</p>
+
+        <div class="brand-points">
+          <div><strong>8 位</strong>执业兽医师</div>
+          <div><strong>6 大</strong>专科门诊</div>
+          <div><strong>7×12h</strong>在线接诊</div>
+        </div>
+      </div>
+
+      <div class="brand-foot">© 2026 安宠动物医院 · 数据仅用于就诊预约</div>
+    </aside>
+
+    <main class="login-panel">
+      <div class="login-card">
+        <h2>手机号登录 / 注册</h2>
+        <p class="sub">免验证码，输入手机号即可进入；首次登录自动创建账号</p>
+
+        <div class="field">
+          <label for="phone">手机号</label>
+          <input id="phone" class="input" type="tel" inputmode="numeric" maxlength="11"
+                 placeholder="请输入 11 位手机号" autocomplete="tel" />
+        </div>
+
+        <div class="field">
+          <label for="name">姓名 <span class="hint">选填，用于称呼</span></label>
+          <input id="name" class="input" maxlength="20" placeholder="如：张女士 / 王先生" autocomplete="name" />
+        </div>
+
+        <button id="loginBtn" class="btn btn-primary" type="button">登录并进入</button>
+
+        <p class="tips">
+          登录成功后服务端签发 token，保存在浏览器本地（localStorage），有效期 7 天，刷新页面不会掉线。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast"></div>
+  <script src="/js/login.js"></script>
+</body>
+</html>
